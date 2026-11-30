@@ -30,7 +30,7 @@ Also This Mod Has A Fallback System According To Your Graphics Driver Abilities.
 - Performance May Vary Depending On Device, GPU And Graphics Driver.
 
 # 👍 Recommendations
-This Mod Is Also Supported With Using Sodium With Vulkan API. So It's Recommended To Use It With [Sodium](https://modrinth.com/mod/sodium) For A Overall Stable Experience. More Performance Mods Can Be Added For Further Better Experience.
+This Mod Is Also Supported With Using Sodium With Vulkan API. So It's Recommended To Use It With [Sodium](https://modrinth.com/mod/sodium) For A Overall Stable Experience. More Performance Mods Can Be Added For Further Better Experience. Also Consider Updating And Using The Latest Vulkan Driver For Best Possible Compatibility And Performance.
 
 # 🌅 Shaders Support
 VEE Fully Supports Shaders. Download [Vitrail Shaders](https://modrinth.com/project/oSIKhgz3) And Sodium And Use Shaders. But If You Encounter Any Graphical Issues Or Bugs, That Could Be Caused By Device GPU Weakness. Although It's Not Supposed To Happen.
