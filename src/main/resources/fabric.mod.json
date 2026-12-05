@@ -5,7 +5,7 @@
   "name": "Vulkan Extension Emulator (VEE)",
   "description": "A Vulkan Compatibility Layer That Allows The Usage Of Vulkan API On Devices With Unsupported Hardware By Emulating The Missing Vulkan Extensions.",
   "authors": [
-    "MuhibIsCr1t1t1kal"
+    "MuhibIsCr1t1kal"
   ],
   "license": "MIT",
   "icon": "assets/vulkanextensionemulator/icon.png",
