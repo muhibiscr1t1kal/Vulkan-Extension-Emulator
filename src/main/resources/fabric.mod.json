@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "vulkanextensionemulator",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "name": "Vulkan Extension Emulator (VEE)",
   "description": "A Vulkan Compatibility Layer That Allows The Usage Of Vulkan API On Devices With Unsupported Hardware By Emulating The Missing Vulkan Extensions.",
   "authors": [
-    "MuhibIsCr1t1kal"
+    "MuhibIsCr1t1t1kal"
   ],
   "license": "MIT",
   "icon": "assets/vulkanextensionemulator/icon.png",
@@ -24,12 +24,17 @@
   "depends": {
     "fabricloader": ">=0.19.0",
     "minecraft": "~26.3",
-    "java": ">=25",
-    "fabric-api": "*",
-    "entity_model_features": "*",
-    "moreculling": "*"
+    "java": ">=25"
   },
   "mixins": [
     "vulkanextensionemulator.mixins.json"
+  ],
+  "jars": [
+    {
+      "file": "META-INF/jars/fabric-lifecycle-events-v1-4.1.12+12f409e25d.jar"
+    },
+    {
+      "file": "META-INF/jars/fabric-api-base-2.1.1+83db0abb5d.jar"
+    }
   ]
 }
