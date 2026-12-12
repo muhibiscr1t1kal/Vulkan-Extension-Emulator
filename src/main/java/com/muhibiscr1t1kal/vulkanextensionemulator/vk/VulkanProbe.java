@@ -20,8 +20,8 @@ import org.lwjgl.vulkan.VkPhysicalDeviceMemoryProperties;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 
 public final class VulkanProbe {
-   private static final String[] REQUIRED_EXTENSIONS = new String[]{"VK_KHR_swapchain", "VK_KHR_dynamic_rendering", "VK_KHR_push_descriptor", "VK_KHR_synchronization2", "VK_EXT_multi_draw", "VK_EXT_vertex_attribute_divisor"};
-   private static final String[] HELPFUL_EXTENSIONS = new String[]{"VK_KHR_create_renderpass2", "VK_KHR_depth_stencil_resolve", "VK_KHR_imageless_framebuffer", "VK_KHR_maintenance2", "VK_KHR_timeline_semaphore", "VK_EXT_host_query_reset", "VK_KHR_get_physical_device_properties2"};
+   private static final String[] REQUIRED_EXTENSIONS = new String[]{"VK_KHR_swapchain", "VK_KHR_synchronization2", "VK_EXT_multi_draw", "VK_EXT_vertex_attribute_divisor"};
+   private static final String[] HELPFUL_EXTENSIONS = new String[]{"VK_KHR_dynamic_rendering", "VK_KHR_push_descriptor", "VK_KHR_create_renderpass2", "VK_KHR_depth_stencil_resolve", "VK_KHR_imageless_framebuffer", "VK_KHR_maintenance2", "VK_KHR_timeline_semaphore", "VK_EXT_host_query_reset", "VK_KHR_get_physical_device_properties2"};
 
    private VulkanProbe() {
    }
@@ -194,7 +194,7 @@ public final class VulkanProbe {
          stringbuilder.append("Device : ").append(r.deviceName()).append('\n');
          stringbuilder.append("API    : ").append(r.apiMajor()).append('.').append(r.apiMinor()).append('.').append(r.apiPatch()).append('\n');
          stringbuilder.append("Driver : ").append(r.driverInfo()).append('\n');
-         stringbuilder.append("\n-- Required by Minecraft 26.2 --\n");
+         stringbuilder.append("\n-- Remaining required Vulkan extensions --\n");
          String[] var2 = REQUIRED_EXTENSIONS;
          int var3 = var2.length;
 
@@ -205,7 +205,7 @@ public final class VulkanProbe {
             stringbuilder.append((Boolean)r.extensions().getOrDefault(s1, false) ? "  [YES] " : "  [NO ] ").append(s1).append('\n');
          }
 
-         stringbuilder.append("\n-- Helpful for emulation --\n");
+         stringbuilder.append("\n-- Optional / helpful Vulkan extensions --\n");
          var2 = HELPFUL_EXTENSIONS;
          var3 = var2.length;
 
