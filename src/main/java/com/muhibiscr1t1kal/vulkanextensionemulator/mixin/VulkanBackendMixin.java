@@ -142,10 +142,6 @@ public abstract class VulkanBackendMixin {
          return featureSet;
       }
 
-      if (VulkanExtensionEmulator.forcePushEmulation()) {
-         Emulation.markExtension("VK_KHR_push_descriptor");
-      }
-
       Set<String> strippedExtensions = new LinkedHashSet<>();
       Set<String> deviceExtensions = new LinkedHashSet<>();
 

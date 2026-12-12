@@ -2,8 +2,6 @@ package com.muhibiscr1t1kal.vulkanextensionemulator.mixin;
 
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.BarrierCoalescer;
-import com.muhibiscr1t1kal.vulkanextensionemulator.vk.DynamicRenderingEmulation;
-import com.muhibiscr1t1kal.vulkanextensionemulator.vk.PushDescriptorEmulation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -45,7 +43,5 @@ public abstract class SurfaceRecordMixin {
    )
    private void vulkanextensionemulator$swapchainReset(CallbackInfo ci) {
       BarrierCoalescer.reset();
-      DynamicRenderingEmulation.invalidateAll();
-      PushDescriptorEmulation.invalidateCaches();
    }
 }
