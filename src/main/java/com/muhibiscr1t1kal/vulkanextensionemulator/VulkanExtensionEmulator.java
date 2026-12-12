@@ -30,15 +30,12 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
         LoggerFactory.getLogger("Vulkan Extension Emulator");
 
     private static final Set<String> EMULATABLE_EXTENSIONS = Set.of(
-        "VK_KHR_dynamic_rendering",
         "VK_KHR_synchronization2",
-        "VK_KHR_push_descriptor",
         "VK_EXT_vertex_attribute_divisor",
         "VK_EXT_multi_draw"
     );
 
     private static final Set<String> EMULATABLE_FEATURES = Set.of(
-        "dynamicRendering",
         "synchronization2",
         "multiDraw",
         "multiDrawIndirect",
@@ -61,7 +58,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
 
     private static volatile Boolean desktopSafeProfile;
     private static volatile Long systemRamMbCached;
-    private static volatile Boolean forcePush;
     private static volatile String shaderModLogged;
 
     @Override
@@ -70,12 +66,11 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
 
         VulkanExtensionEmulatorWarmup.warm();
 
-        LOGGER.info("[Vulkan Extension Emulator] Phase 5 — VK1.2 core routing + dynamic rendering");
+        LOGGER.info("[Vulkan Extension Emulator] Phase 5 — VK1.2 core routing");
 
         LOGGER.info(
-            "[Vulkan Extension Emulator] Device memory: {} MB device-local | NVIDIA-old push-fallback: {}",
-            deviceLocalBytes() / 1048576L,
-            forcePushEmulation()
+            "[Vulkan Extension Emulator] Device memory: {} MB device-local",
+            deviceLocalBytes() / 1048576L
         );
 
         if (!config.enabled) {
@@ -106,10 +101,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
 
             LOGGER.info("[Vulkan Extension Emulator] Will emulate if missing: {}", EMULATABLE_EXTENSIONS);
 
-            LOGGER.info(
-                "[Vulkan Extension Emulator] Phase 4 active: dynamic rendering -> VkRenderPass + VkFramebuffer"
-            );
-
             LOGGER.info("[Vulkan Extension Emulator] If the game crashes on launch, set enabled=false in");
             LOGGER.info("[Vulkan Extension Emulator] config/vulkanextensionemulator.properties to fall back to OpenGL.");
         }
@@ -117,10 +108,7 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
 
     public static boolean canEmulateExtension(String ext) {
         if (config != null && config.enabled) {
-            return !"VK_KHR_push_descriptor".equals(ext)
-                || config.allowPushDescriptor
-                    ? EMULATABLE_EXTENSIONS.contains(ext)
-                    : false;
+            return EMULATABLE_EXTENSIONS.contains(ext);
         }
 
         return false;
@@ -292,39 +280,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
         return ram;
     }
 
-    public static boolean forcePushEmulation() {
-        Boolean cached = forcePush;
-
-        if (cached != null) {
-            return cached;
-        }
-
-        boolean flag = false;
-        VulkanProbe.Result result = probeResult();
-
-        if (result != null && vendorId(result) == 4318L) {
-            String deviceName = result.deviceName() == null
-                ? ""
-                : result.deviceName().toLowerCase();
-
-            flag = deviceName.contains("gtx 10")
-                || deviceName.contains("gtx 9")
-                || deviceName.contains("gtx 7")
-                || deviceName.contains("gtx 6")
-                || deviceName.contains("gtx 5")
-                || deviceName.contains("gt 1030")
-                || deviceName.contains("gt 710")
-                || deviceName.contains("gt 730")
-                || deviceName.contains("gt 740")
-                || deviceName.contains("quadro")
-                || deviceName.contains("tesla")
-                || deviceName.contains("nvs");
-        }
-
-        forcePush = flag;
-        return flag;
-    }
-
     public static boolean terrainRebuildActive() {
         if (isShaderModInstalled()) {
             return false;
@@ -493,16 +448,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
                 String.valueOf(result.disableTimestamps)
             ).trim());
 
-            result.allowPushDescriptor = Boolean.parseBoolean(properties.getProperty(
-                "allowPushDescriptor",
-                String.valueOf(result.allowPushDescriptor)
-            ).trim());
-
-            result.emulateDynamicRendering = Boolean.parseBoolean(properties.getProperty(
-                "emulateDynamicRendering",
-                String.valueOf(result.emulateDynamicRendering)
-            ).trim());
-
             result.coalesceBarriers = Boolean.parseBoolean(properties.getProperty(
                 "coalesceBarriers",
                 String.valueOf(result.coalesceBarriers)
@@ -521,11 +466,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
             result.metrics = Boolean.parseBoolean(properties.getProperty(
                 "metrics",
                 String.valueOf(result.metrics)
-            ).trim());
-
-            result.cacheDescriptors = Boolean.parseBoolean(properties.getProperty(
-                "cacheDescriptors",
-                String.valueOf(result.cacheDescriptors)
             ).trim());
 
             result.profileFrames = Boolean.parseBoolean(properties.getProperty(
@@ -573,11 +513,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
             } catch (NumberFormatException ignored) {
             }
 
-            result.prewarmDescriptorPools = Boolean.parseBoolean(properties.getProperty(
-                "prewarmDescriptorPools",
-                String.valueOf(result.prewarmDescriptorPools)
-            ).trim());
-
             result.stutterLog = Boolean.parseBoolean(properties.getProperty(
                 "stutterLog",
                 String.valueOf(result.stutterLog)
@@ -592,12 +527,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
                 "bufferAutoSize",
                 String.valueOf(result.bufferAutoSize)
             ).trim());
-
-            result.descriptorBlockSets = readInt(
-                properties,
-                "descriptorBlockSets",
-                result.descriptorBlockSets
-            );
 
             result.adaptiveDepthSlowMs = readInt(
                 properties,
@@ -673,12 +602,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
                 # Skip timestamp queries.
                 disableTimestamps=true
 
-                # Emulate VK_KHR_push_descriptor.
-                allowPushDescriptor=true
-
-                # Emulate VK_KHR_dynamic_rendering.
-                emulateDynamicRendering=true
-
                 # Collapse consecutive identical barriers.
                 coalesceBarriers=true
 
@@ -691,7 +614,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
 
                 # Diagnostics and profiling.
                 metrics=false
-                cacheDescriptors=true
                 profileFrames=false
 
                 # Pipeline settings.
@@ -710,10 +632,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
                 terrainRebuildAuto=true
                 terrainRebuildSettleTicks=60
                 terrainRebuildSettleBusyMs=150
-
-                # Descriptor pool settings.
-                prewarmDescriptorPools=true
-                descriptorBlockSets=0
 
                 # Stutter telemetry.
                 stutterLog=false
@@ -756,14 +674,11 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
             builder.append("verbose=").append(config.verbose).append('\n');
             builder.append("trace=").append(config.trace).append('\n');
             builder.append("disableTimestamps=").append(config.disableTimestamps).append('\n');
-            builder.append("allowPushDescriptor=").append(config.allowPushDescriptor).append('\n');
-            builder.append("emulateDynamicRendering=").append(config.emulateDynamicRendering).append('\n');
             builder.append("coalesceBarriers=").append(config.coalesceBarriers).append('\n');
             builder.append("narrowPresentBarrier=").append(config.narrowPresentBarrier).append('\n');
             builder.append("usePipelineCache=").append(config.usePipelineCache).append('\n');
             builder.append("pipelineCacheAuto=").append(config.pipelineCacheAuto).append('\n');
             builder.append("metrics=").append(config.metrics).append('\n');
-            builder.append("cacheDescriptors=").append(config.cacheDescriptors).append('\n');
             builder.append("profileFrames=").append(config.profileFrames).append('\n');
             builder.append("rebuildGateEmulationOnly=").append(config.rebuildGateEmulationOnly).append('\n');
             builder.append("preallocateChunkHeaps=").append(config.preallocateChunkHeaps).append('\n');
@@ -773,8 +688,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
             builder.append("terrainRebuildAuto=").append(config.terrainRebuildAuto).append('\n');
             builder.append("deeperPipeline=").append(config.deeperPipeline).append('\n');
             builder.append("extraFramesInFlight=").append(config.extraFramesInFlight).append('\n');
-            builder.append("prewarmDescriptorPools=").append(config.prewarmDescriptorPools).append('\n');
-            builder.append("descriptorBlockSets=").append(config.descriptorBlockSets).append('\n');
             builder.append("stutterLog=").append(config.stutterLog).append('\n');
             builder.append("adaptiveDepth=").append(config.adaptiveDepth).append('\n');
             builder.append("adaptiveDepthSlowMs=").append(config.adaptiveDepthSlowMs).append('\n');
@@ -802,15 +715,12 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
         public boolean verbose = true;
         public boolean trace = false;
         public boolean disableTimestamps = true;
-        public boolean allowPushDescriptor = true;
-        public boolean emulateDynamicRendering = true;
         public boolean coalesceBarriers = true;
         public boolean narrowPresentBarrier = true;
 
         public boolean usePipelineCache = false;
         public boolean pipelineCacheAuto = true;
         public boolean metrics = false;
-        public boolean cacheDescriptors = true;
         public boolean profileFrames = false;
 
         public boolean rebuildGateEmulationOnly = true;
@@ -823,9 +733,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
 
         public boolean deeperPipeline = true;
         public int extraFramesInFlight = 1;
-
-        public boolean prewarmDescriptorPools = true;
-        public int descriptorBlockSets = 0;
 
         public boolean stutterLog = false;
 
