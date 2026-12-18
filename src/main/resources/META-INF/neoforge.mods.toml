@@ -27,6 +27,6 @@ side = "CLIENT"
 [[dependencies.vulkanextensionemulator]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.4]"
+versionRange = "[26.4,]"
 ordering = "NONE"
 side = "CLIENT"
