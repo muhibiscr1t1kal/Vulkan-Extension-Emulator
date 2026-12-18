@@ -5,10 +5,12 @@ issueTrackerURL = "https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator/
 
 [[mods]]
 modId = "vulkanextensionemulator"
-version = "0.0.4"
+version = "0.0.6"
 displayName = "Vulkan Extension Emulator (VEE)"
 displayURL = "https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator"
-logoFile = "assets/vulkanextensionemulator/icon.png"
+iconFile = "assets/vulkanextensionemulator/icon.png"
+bannerFile = "assets/vulkanextensionemulator/icon.png"
+iconBlur = false
 authors = "MuhibIsCr1t1kal"
 description = '''A Vulkan Compatibility Layer That Allows The Usage Of Vulkan API On Devices With Unsupported Hardware By Emulating The Missing Vulkan Extensions.'''
 
@@ -25,27 +27,6 @@ side = "CLIENT"
 [[dependencies.vulkanextensionemulator]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.2]"
-ordering = "NONE"
-side = "CLIENT"
-
-[[dependencies.vulkanextensionemulator]]
-modId = "entity_model_features"
-type = "required"
-versionRange = "*"
-ordering = "NONE"
-side = "CLIENT"
-
-[[dependencies.vulkanextensionemulator]]
-modId = "moreculling"
-type = "required"
-versionRange = "*"
-ordering = "NONE"
-side = "CLIENT"
-
-[[dependencies.vulkanextensionemulator]]
-modId = "fabric_api"
-type = "required"
-versionRange = "*"
+versionRange = "[26.4]"
 ordering = "NONE"
 side = "CLIENT"
