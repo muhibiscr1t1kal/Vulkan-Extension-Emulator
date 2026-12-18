@@ -3,20 +3,14 @@
   "package": "com.muhibiscr1t1kal.vulkanextensionemulator.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "BindGroupLayoutMixin",
-    "BufferLifecycleMixin",
     "CommandRecordMixin",
     "Core12RedirectMixin",
-    "DescriptorLifecycleMixin",
     "DeviceInitMixin",
-    "DynamicRenderingMixin",
     "FrameProfileMixin",
     "GpuWaitProfileMixin",
     "MetricsMixin",
     "MultiDrawMixin",
     "PipelineDepthMixin",
-    "PipelineRenderingMixin",
-    "PushDescriptorMixin",
     "QueryPoolMixin",
     "RenderPassQueryMixin",
     "SectionRenderDispatcherMixin",
@@ -25,12 +19,10 @@
     "Sync2RenderPassMixin",
     "Sync2SubmitMixin",
     "Sync2SurfaceMixin",
-    "TextureViewLifecycleMixin",
     "UberGpuBufferMixin",
     "VulkanBackendMixin",
     "VulkanFeatureMixin",
-    "VulkanPhysicalDeviceMixin",
-    "VulkanRenderPipelineAccessor"
+    "VulkanPhysicalDeviceMixin"
   ],
   "injectors": {
     "defaultRequire": 0
