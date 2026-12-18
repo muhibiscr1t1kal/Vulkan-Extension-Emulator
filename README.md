@@ -10,9 +10,9 @@ Following With The Release Of Minecraft 26.2 And It's Snapshots, Now The Game Fe
 # ⚙️ How Does This Mod Work?
 In The Technical Side, Nothing Much Complex. This Mod Uses Virtual Software Emulation To Emulate The Missing Extensions And Features To Run Vulkan API. It Includes:
 
-- VK_KHR_dynamic_rendering
+- VK_KHR_dynamic_rendering (Removed In v0.0.6)
 - VK_KHR_synchronization2
-- VK_KHR_push_descriptor
+- VK_KHR_push_descriptor (Removed In v0.0.6)
 - VK_EXT_vertex_attribute_divisor
 - VK_EXT_multi_draw
 - fillModeNonSolid
