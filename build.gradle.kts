@@ -1,95 +1,129 @@
-import org.gradle.api.publish.maven.MavenPublication
-import org.gradle.api.tasks.compile.JavaCompile
-import org.gradle.api.tasks.wrapper.Wrapper
-import org.gradle.language.jvm.tasks.ProcessResources
-
 plugins {
-    `java-library`
-    `maven-publish`
-    id("org.relativitymc.neo-loom") version "1.18-SNAPSHOT"
-    idea
+    id("java-library")
+    id("maven-publish")
+    id("net.neoforged.moddev") version "2.0.150"
+    id("idea")
 }
 
-val modVersion = project.property("mod_version").toString()
-val modGroupId = project.property("mod_group_id").toString()
-val modId = project.property("mod_id").toString()
+tasks.named<Wrapper>("wrapper") {
+    distributionType = Wrapper.DistributionType.BIN
+}
 
-val minecraftVersion = project.property("minecraft_version").toString()
-val minecraftVersionRange = project.property("minecraft_version_range").toString()
-val neoVersion = project.property("neo_version").toString()
-val modName = project.property("mod_name").toString()
-val modLicense = project.property("mod_license").toString()
+val mod_version: String by project
+val modGroupId = "com.muhibiscr1t1kal"
+val mod_id: String by project
+val mod_name: String by project
+val mod_license: String by project
+val neo_version: String by project
+val minecraft_version: String by project
+val minecraft_version_range: String by project
 
-version = modVersion
+version = mod_version
 group = modGroupId
 
-base {
-    archivesName.set(modId)
-}
-
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(25))
+sourceSets.main {
+    resources {
+        srcDir("src/generated/resources")
+        exclude("**/*.bbmodel")
+        exclude("src/generated/**/.cache")
     }
-    withSourcesJar()
 }
 
 repositories {
-    maven {
-        url = uri("https://maven.neoforged.net/releases/")
-    }
-    maven {
-        url = uri("https://repo.codemc.io/repository/relativitymc/")
-    }
 }
 
-sourceSets {
-    named("main") {
-        resources {
-            srcDir("src/generated/resources")
-            exclude("**/*.bbmodel")
-            exclude("src/generated/**/.cache")
+base {
+    archivesName.set(mod_id)
+}
+
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+    withSourcesJar()
+}
+
+neoForge {
+    enable {
+        version = neo_version
+        setDisableRecompilation(true)
+    }
+
+    runs {
+        create("client") {
+            client()
+            systemProperty("neoforge.enabledGameTestNamespaces", mod_id)
+        }
+
+        create("server") {
+            server()
+            programArgument("--nogui")
+            systemProperty("neoforge.enabledGameTestNamespaces", mod_id)
+        }
+
+        create("gameTestServer") {
+            type = "gameTestServer"
+            systemProperty("neoforge.enabledGameTestNamespaces", mod_id)
+        }
+
+        create("data") {
+            clientData()
+            programArguments.addAll(
+                "--mod", mod_id,
+                "--all",
+                "--output", file("src/generated/resources/").absolutePath,
+                "--existing", file("src/main/resources/").absolutePath
+            )
+        }
+
+        configureEach {
+            systemProperty("forge.logging.markers", "REGISTRIES")
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        create(mod_id) {
+            sourceSet(sourceSets.main.get())
         }
     }
 }
 
+val localRuntime: Configuration by configurations.creating
+
+configurations {
+    runtimeClasspath.get().extendsFrom(localRuntime)
+}
+
 dependencies {
-    minecraft("com.mojang:minecraft:$minecraftVersion")
-    forgeUserdev("net.neoforged:neoforge:$neoVersion:userdev")
 }
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
     val replaceProperties = mapOf(
-        "minecraft_version" to minecraftVersion,
-        "minecraft_version_range" to minecraftVersionRange,
-        "neo_version" to neoVersion,
-        "mod_id" to modId,
-        "mod_name" to modName,
-        "mod_license" to modLicense,
-        "mod_version" to modVersion
+        "minecraft_version" to minecraft_version,
+        "minecraft_version_range" to minecraft_version_range,
+        "neo_version" to neo_version,
+        "mod_id" to mod_id,
+        "mod_name" to mod_name,
+        "mod_license" to mod_license,
+        "mod_version" to mod_version
     )
-
     inputs.properties(replaceProperties)
-
-    from("src/main/templates")
-    into(layout.buildDirectory.dir("generated/sources/modMetadata"))
-
     expand(replaceProperties)
+    from("src/main/templates")
+    into("build/generated/sources/modMetadata")
 }
 
-sourceSets {
-    named("main") {
-        resources.srcDir(generateModMetadata)
-    }
+sourceSets.main {
+    resources.srcDir(generateModMetadata)
 }
+
+neoForge.ideSyncTask(generateModMetadata)
 
 publishing {
     publications {
-        create<MavenPublication>("mavenJava") {
+        register<MavenPublication>("mavenJava") {
             from(components["java"])
         }
     }
-
     repositories {
         maven {
             url = uri("${project.projectDir}/repo")
@@ -99,10 +133,6 @@ publishing {
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
-}
-
-tasks.named<Wrapper>("wrapper") {
-    distributionType = Wrapper.DistributionType.BIN
 }
 
 idea {
