@@ -17,7 +17,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.api.ClientModInitializer;
 
 public final class TerrainRebuildEnhancement implements ClientModInitializer {
-   private static final String TAG = "[Vulkan Extension Emulator]";
    private static final String CLIENT_TICK_EVENTS = "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents";
    private static final List REBUILD_TICKS = new ArrayList();
    private static final int MAX_DEFER_TICKS = 1200;
@@ -162,6 +161,19 @@ public final class TerrainRebuildEnhancement implements ClientModInitializer {
 
    private static void onEndClientTick(Object object) {
       ++clientTick;
+
+      if (!VulkanExtensionEmulator.terrainRebuildActive()) {
+         REBUILD_TICKS.clear();
+         lastLevel = null;
+         lastRenderSignature = null;
+         lastTickWall = 0L;
+         settleQuietTicks = 0;
+         lastChunkSample = 0L;
+         lastChunkCount = 0;
+         chunkCountDelta = -1;
+         gateLogged = false;
+         return;
+      }
 
       try {
          long now = System.currentTimeMillis();
