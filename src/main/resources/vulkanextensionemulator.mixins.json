@@ -22,8 +22,7 @@
     "UberGpuBufferMixin",
     "VulkanBackendMixin",
     "VulkanFeatureMixin",
-    "VulkanPhysicalDeviceMixin",
-    "LoaderTickBridgeMixin"
+    "VulkanPhysicalDeviceMixin"
   ],
   "injectors": {
     "defaultRequire": 0

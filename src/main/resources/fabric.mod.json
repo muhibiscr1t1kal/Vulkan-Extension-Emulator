@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "vulkanextensionemulator",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "name": "Vulkan Extension Emulator (VEE)",
   "description": "A Vulkan Compatibility Layer That Allows The Usage Of Vulkan API On Devices With Unsupported Hardware By Emulating The Missing Vulkan Extensions.",
   "authors": [
@@ -28,13 +28,5 @@
   },
   "mixins": [
     "vulkanextensionemulator.mixins.json"
-  ],
-  "jars": [
-    {
-      "file": "META-INF/jars/fabric-api-base-2.1.2+59cb0b3b72.jar"
-    },
-    {
-      "file": "META-INF/jars/fabric-lifecycle-events-v1-4.1.15+766e951b72.jar"
-    }
   ]
 }
