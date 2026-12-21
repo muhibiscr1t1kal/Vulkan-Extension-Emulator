@@ -21,7 +21,6 @@ public final class MultiDrawEmulation {
       if (active) {
          VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] multiDrawIndirect emulation armed (batched indirect draws will be unrolled)");
       }
-
    }
 
    public static boolean active() {
@@ -30,41 +29,45 @@ public final class MultiDrawEmulation {
 
    public static void drawIndirect(VkCommandBuffer cmd, long buffer, long offset, int drawCount, int stride) {
       if (active && drawCount > 1) {
-         long i = System.nanoTime();
-         int j = stride > 0 ? stride : 16;
+         boolean profiling = FrameProfiler.enabled();
+         long start = profiling ? System.nanoTime() : 0L;
+         int actualStride = stride > 0 ? stride : DRAW_INDIRECT_STRIDE;
          record(drawCount);
 
-         for(int k = 0; k < drawCount; ++k) {
-            VK10.vkCmdDrawIndirect(cmd, buffer, offset + (long)k * (long)j, 1, j);
+         for (int k = 0; k < drawCount; ++k) {
+            VK10.vkCmdDrawIndirect(cmd, buffer, offset + (long) k * actualStride, 1, actualStride);
          }
 
-         FrameProfiler.addEmulation(i);
+         if (profiling) {
+            FrameProfiler.addEmulation(start);
+         }
       } else {
          VK10.vkCmdDrawIndirect(cmd, buffer, offset, drawCount, stride);
       }
-
    }
 
    public static void drawIndexedIndirect(VkCommandBuffer cmd, long buffer, long offset, int drawCount, int stride) {
       if (active && drawCount > 1) {
-         long i = System.nanoTime();
-         int j = stride > 0 ? stride : 20;
+         boolean profiling = FrameProfiler.enabled();
+         long start = profiling ? System.nanoTime() : 0L;
+         int actualStride = stride > 0 ? stride : DRAW_INDEXED_INDIRECT_STRIDE;
          record(drawCount);
 
-         for(int k = 0; k < drawCount; ++k) {
-            VK10.vkCmdDrawIndexedIndirect(cmd, buffer, offset + (long)k * (long)j, 1, j);
+         for (int k = 0; k < drawCount; ++k) {
+            VK10.vkCmdDrawIndexedIndirect(cmd, buffer, offset + (long) k * actualStride, 1, actualStride);
          }
 
-         FrameProfiler.addEmulation(i);
+         if (profiling) {
+            FrameProfiler.addEmulation(start);
+         }
       } else {
          VK10.vkCmdDrawIndexedIndirect(cmd, buffer, offset, drawCount, stride);
       }
-
    }
 
    private static void record(int drawCount) {
       ++unrolledBatches;
-      unrolledDraws += (long)drawCount;
+      unrolledDraws += (long) drawCount;
       if (drawCount > largestBatch) {
          largestBatch = drawCount;
       }
@@ -73,7 +76,6 @@ public final class MultiDrawEmulation {
          loggedFirstUnroll = true;
          VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] First multi-draw unrolled: {} draws in one batch. (Expected with Sodium; vanilla does not batch.)", drawCount);
       }
-
    }
 
    public static long unrolledDrawCount() {

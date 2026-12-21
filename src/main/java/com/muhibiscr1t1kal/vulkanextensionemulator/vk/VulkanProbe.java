@@ -21,7 +21,7 @@ import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 
 public final class VulkanProbe {
    private static final String[] REQUIRED_EXTENSIONS = new String[]{"VK_KHR_swapchain", "VK_KHR_synchronization2", "VK_EXT_multi_draw", "VK_EXT_vertex_attribute_divisor"};
-   private static final String[] HELPFUL_EXTENSIONS = new String[]{"VK_KHR_dynamic_rendering", "VK_KHR_push_descriptor", "VK_KHR_create_renderpass2", "VK_KHR_depth_stencil_resolve", "VK_KHR_imageless_framebuffer", "VK_KHR_maintenance2", "VK_KHR_timeline_semaphore", "VK_EXT_host_query_reset", "VK_KHR_get_physical_device_properties2"};
+   private static final String[] HELPFUL_EXTENSIONS = new String[]{"VK_KHR_create_renderpass2", "VK_KHR_depth_stencil_resolve", "VK_KHR_imageless_framebuffer", "VK_KHR_maintenance2", "VK_KHR_timeline_semaphore", "VK_EXT_host_query_reset", "VK_KHR_get_physical_device_properties2"};
 
    private VulkanProbe() {
    }
@@ -109,7 +109,6 @@ public final class VulkanProbe {
                      map2.put("vkQueueSubmit (VK1.0 core)", true);
                      map2.put("VK_KHR_create_renderpass2 (nicer, optional)", list1.contains("VK_KHR_create_renderpass2"));
                      list.add("Legacy render-pass path is Vulkan 1.0 core and always present.");
-                     list.add("This is what dynamic rendering was built on top of in 2021.");
                      long i2 = 0L;
 
                      try {

@@ -21,8 +21,6 @@ import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkPipelineCacheCreateInfo;
 
 public final class PipelineCache {
-   private static final int FORMAT_VERSION = 1;
-   private static final String FILE_NAME = "vulkanextensionemulator-pipeline-cache.bin";
    private static VkDevice device;
    private static long handle = 0L;
    private static Path cachePath;
