@@ -5,7 +5,6 @@ import com.muhibiscr1t1kal.vulkanextensionemulator.vk.Emulation;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.PipelineDepth;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.StutterLog;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.VulkanProbe;
-import com.muhibiscr1t1kal.vulkanextensionemulator.vk.VulkanExtensionEmulatorWarmup;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.management.ManagementFactory;
@@ -64,7 +63,6 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
     public void onInitializeClient() {
         config = loadConfig();
 
-        VulkanExtensionEmulatorWarmup.warm();
 
         LOGGER.info("[Vulkan Extension Emulator] Phase 5 — VK1.2 core routing");
 
