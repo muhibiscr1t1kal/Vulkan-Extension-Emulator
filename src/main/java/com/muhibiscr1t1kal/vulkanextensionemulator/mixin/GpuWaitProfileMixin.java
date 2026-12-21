@@ -17,7 +17,7 @@ public abstract class GpuWaitProfileMixin {
       require = 0
    )
    private void vulkanextensionemulator$beginWait(long submitIndex, long timeout, CallbackInfoReturnable cir) {
-      this.vulkanextensionemulator$waitStart = System.nanoTime();
+      this.vulkanextensionemulator$waitStart = FrameProfiler.enabled() ? System.nanoTime() : 0L;
    }
 
    @Inject(
@@ -26,6 +26,8 @@ public abstract class GpuWaitProfileMixin {
       require = 0
    )
    private void vulkanextensionemulator$endWait(long submitIndex, long timeout, CallbackInfoReturnable cir) {
-      FrameProfiler.addGpuWait(this.vulkanextensionemulator$waitStart);
+      if (this.vulkanextensionemulator$waitStart != 0L) {
+         FrameProfiler.addGpuWait(this.vulkanextensionemulator$waitStart);
+      }
    }
 }
