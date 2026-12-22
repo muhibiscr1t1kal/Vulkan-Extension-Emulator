@@ -8,12 +8,6 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Mixin({SectionRenderDispatcher.class})
 public abstract class SectionRenderDispatcherMixin {
-   private static final int STAGING_BYTES = 201326592;
-   private static final int VERTEX_HEAP_BYTES = 268435456;
-   private static final int INDEX_HEAP_BYTES = 67108864;
-   private static final int BIG_STAGING_BYTES = 402653184;
-   private static final int BIG_VERTEX_HEAP_BYTES = 536870912;
-   private static final int BIG_INDEX_HEAP_BYTES = 134217728;
 
    private static boolean bigBuffers() {
       return VulkanExtensionEmulator.config().bufferAutoSize && VulkanExtensionEmulator.config().autoTunePreallocation && VulkanExtensionEmulator.deviceLocalBytes() >= 4294967296L;

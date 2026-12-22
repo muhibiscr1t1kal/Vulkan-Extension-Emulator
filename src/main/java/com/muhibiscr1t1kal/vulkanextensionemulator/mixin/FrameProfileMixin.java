@@ -18,7 +18,7 @@ public abstract class FrameProfileMixin {
    )
    private void vulkanextensionemulator$beginFrame(CallbackInfo ci) {
       FrameProfiler.beginFrame();
-      this.vulkanextensionemulator$acquireStart = System.nanoTime();
+      this.vulkanextensionemulator$acquireStart = FrameProfiler.enabled() ? System.nanoTime() : 0L;
    }
 
    @Inject(
@@ -27,7 +27,9 @@ public abstract class FrameProfileMixin {
       require = 0
    )
    private void vulkanextensionemulator$endAcquire(CallbackInfo ci) {
-      FrameProfiler.addAcquire(this.vulkanextensionemulator$acquireStart);
+      if (this.vulkanextensionemulator$acquireStart != 0L) {
+         FrameProfiler.addAcquire(this.vulkanextensionemulator$acquireStart);
+      }
    }
 
    @Inject(
