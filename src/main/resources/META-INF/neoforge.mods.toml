@@ -5,14 +5,14 @@ issueTrackerURL = "https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator/
 
 [[mods]]
 modId = "vulkanextensionemulator"
-version = "0.0.6"
+version = "0.0.7"
 displayName = "Vulkan Extension Emulator (VEE)"
 displayURL = "https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator"
 iconFile = "assets/vulkanextensionemulator/icon.png"
 bannerFile = "assets/vulkanextensionemulator/icon.png"
 iconBlur = false
 authors = "MuhibIsCr1t1kal"
-description = '''A Vulkan Compatibility Layer That Allows The Usage Of Vulkan API On Devices With Unsupported Hardware By Emulating The Missing Vulkan Extensions.'''
+description = '''A Vulkan compatibility layer that enables support for missing Vulkan extensions and features through emulation, expanding compatibility across a wider range of devices.'''
 
 [[mixins]]
 config = "vulkanextensionemulator.mixins.json"
