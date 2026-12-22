@@ -10,6 +10,8 @@ import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileAttribute;
+import net.neoforged.fml.loading.FMLPaths;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -17,11 +19,8 @@ import org.lwjgl.vulkan.VK10;
 import org.lwjgl.vulkan.VkAllocationCallbacks;
 import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkPipelineCacheCreateInfo;
-import net.neoforged.fml.loading.FMLPaths;
 
 public final class PipelineCache {
-   private static final int FORMAT_VERSION = 1;
-   private static final String FILE_NAME = "vulkanextensionemulator-pipeline-cache.bin";
    private static VkDevice device;
    private static long handle = 0L;
    private static Path cachePath;
@@ -39,8 +38,8 @@ public final class PipelineCache {
       } else if (VulkanExtensionEmulator.isEmulating()) {
          return false;
       } else {
-         VulkanProbe.Result result = VulkanExtensionEmulator.probeResult();
-         return result != null && (result.apiMajor() > 1 || result.apiMajor() == 1 && result.apiMinor() >= 2);
+         VulkanProbe.Result vulkanprobe$result = VulkanExtensionEmulator.probeResult();
+         return vulkanprobe$result != null && (vulkanprobe$result.apiMajor() > 1 || vulkanprobe$result.apiMajor() == 1 && vulkanprobe$result.apiMinor() >= 2);
       }
    }
 
@@ -51,119 +50,195 @@ public final class PipelineCache {
    public static void init(VkDevice vkDevice, long deviceUuidLow, long deviceUuidHigh, int driverVersion) {
       if (enabled() && handle == 0L) {
          device = vkDevice;
-         byte[] seed = null;
+         byte[] abyte = null;
 
          try {
-            cachePath = FMLPaths.GAMEDIR.get().resolve("vulkanextensionemulator").resolve(FILE_NAME);
-            seed = readSeed(cachePath, deviceUuidLow, deviceUuidHigh, driverVersion);
-         } catch (Throwable throwable) {
-            VulkanExtensionEmulator.LOGGER.warn("[Vulkan Extension Emulator] Could not read pipeline cache; starting empty", throwable);
+            cachePath = FMLPaths.GAMEDIR.get()
+               .resolve("vulkanextensionemulator")
+               .resolve("vulkanextensionemulator-pipeline-cache.bin");
+            abyte = readSeed(cachePath, deviceUuidLow, deviceUuidHigh, driverVersion);
+         } catch (Throwable var13) {
+            VulkanExtensionEmulator.LOGGER.warn("[Vulkan Extension Emulator] Could not read pipeline cache; starting empty", var13);
          }
 
-         try (MemoryStack stack = MemoryStack.stackPush()) {
-            VkPipelineCacheCreateInfo createInfo = VkPipelineCacheCreateInfo.calloc(stack).sType$Default();
-            ByteBuffer initialData = null;
+         try {
+            MemoryStack memorystack = MemoryStack.stackPush();
 
-            try {
-               if (seed != null && seed.length > 0) {
-                  initialData = MemoryUtil.memAlloc(seed.length);
-                  initialData.put(seed).flip();
-                  createInfo.pInitialData(initialData);
-                  loadedBytes = seed.length;
-               }
-
-               LongBuffer buffer = stack.callocLong(1);
-               int result = VK10.vkCreatePipelineCache(device, createInfo, (VkAllocationCallbacks)null, buffer);
-
-               if (result == 0) {
-                  handle = buffer.get(0);
-
-                  if (loadedBytes > 0) {
-                     VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] Pipeline cache primed from disk ({} KiB) — shader compiles should not stall the first frames", loadedBytes / 1024);
-                  } else {
-                     VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] Pipeline cache created empty; it will be saved on exit and reused next launch");
+            label90: {
+               try {
+                  VkPipelineCacheCreateInfo vkpipelinecachecreateinfo = VkPipelineCacheCreateInfo.calloc(memorystack).sType$Default();
+                  ByteBuffer bytebuffer = null;
+                  if (abyte != null && abyte.length > 0) {
+                     bytebuffer = MemoryUtil.memAlloc(abyte.length);
+                     bytebuffer.put(abyte).flip();
+                     vkpipelinecachecreateinfo.pInitialData(bytebuffer);
+                     loadedBytes = abyte.length;
                   }
-               } else {
-                  VulkanExtensionEmulator.LOGGER.warn("[Vulkan Extension Emulator] vkCreatePipelineCache failed ({}); pipelines will compile uncached", result);
+
+                  LongBuffer longbuffer = memorystack.callocLong(1);
+                  int i = VK10.vkCreatePipelineCache(device, vkpipelinecachecreateinfo, (VkAllocationCallbacks)null, longbuffer);
+                  if (bytebuffer != null) {
+                     MemoryUtil.memFree(bytebuffer);
+                  }
+
+                  if (i == 0) {
+                     handle = longbuffer.get(0);
+                     if (loadedBytes > 0) {
+                        VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] Pipeline cache primed from disk ({} KiB) — shader compiles should not stall the first frames", loadedBytes / 1024);
+                     } else {
+                        VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] Pipeline cache created empty; it will be saved on exit and reused next launch");
+                     }
+                     break label90;
+                  }
+
+                  VulkanExtensionEmulator.LOGGER.warn("[Vulkan Extension Emulator] vkCreatePipelineCache failed ({}); pipelines will compile uncached", i);
                   handle = 0L;
+               } catch (Throwable var14) {
+                  if (memorystack != null) {
+                     try {
+                        memorystack.close();
+                     } catch (Throwable var12) {
+                        var14.addSuppressed(var12);
+                     }
+                  }
+
+                  throw var14;
                }
-            } finally {
-               if (initialData != null) {
-                  MemoryUtil.memFree(initialData);
+
+               if (memorystack != null) {
+                  memorystack.close();
                }
+
+               return;
             }
-         } catch (Throwable throwable) {
-            VulkanExtensionEmulator.LOGGER.warn("[Vulkan Extension Emulator] Pipeline cache unavailable", throwable);
+
+            if (memorystack != null) {
+               memorystack.close();
+            }
+
+            return;
+         } catch (Throwable var15) {
+            VulkanExtensionEmulator.LOGGER.warn("[Vulkan Extension Emulator] Pipeline cache unavailable", var15);
             handle = 0L;
          }
       }
+
    }
 
    public static void shutdown() {
       if (handle != 0L && device != null) {
          try {
             VK10.vkDeviceWaitIdle(device);
-         } catch (Throwable ignored) {
+         } catch (Throwable var2) {
          }
 
          try {
             save();
-         } catch (Throwable throwable) {
-            VulkanExtensionEmulator.LOGGER.warn("[Vulkan Extension Emulator] Could not save pipeline cache", throwable);
+         } catch (Throwable var1) {
+            VulkanExtensionEmulator.LOGGER.warn("[Vulkan Extension Emulator] Could not save pipeline cache", var1);
          }
 
          VK10.vkDestroyPipelineCache(device, handle, (VkAllocationCallbacks)null);
          handle = 0L;
          device = null;
       }
+
    }
 
    private static void save() throws IOException {
-      if (cachePath == null) {
-         return;
-      }
+      MemoryStack memorystack;
+      label191: {
+         label192: {
+            label198: {
+               if (cachePath != null) {
+                  memorystack = MemoryStack.stackPush();
 
-      try (MemoryStack stack = MemoryStack.stackPush()) {
-         PointerBuffer sizeBuffer = stack.mallocPointer(1);
+                  try {
+                     PointerBuffer pointerbuffer = memorystack.mallocPointer(1);
+                     if (VK10.vkGetPipelineCacheData(device, handle, pointerbuffer, (ByteBuffer)null) == 0) {
+                        int i = (int)pointerbuffer.get(0);
+                        if (i <= 0) {
+                           break label191;
+                        }
 
-         if (VK10.vkGetPipelineCacheData(device, handle, sizeBuffer, (ByteBuffer)null) != 0) {
-            return;
-         }
+                        ByteBuffer bytebuffer = MemoryUtil.memAlloc(i);
 
-         int size = (int)sizeBuffer.get(0);
+                        try {
+                           pointerbuffer.put(0, (long)i);
+                           if (VK10.vkGetPipelineCacheData(device, handle, pointerbuffer, bytebuffer) != 0) {
+                              break label192;
+                           }
 
-         if (size <= 0) {
-            return;
-         }
+                           byte[] abyte = new byte[i];
+                           bytebuffer.get(abyte);
+                           Files.createDirectories(cachePath.getParent(), new FileAttribute[0]);
+                           Path path = cachePath.resolveSibling("vulkanextensionemulator-pipeline-cache.bin.tmp");
+                           OutputStream outputstream = Files.newOutputStream(path, new OpenOption[0]);
 
-         ByteBuffer data = MemoryUtil.memAlloc(size);
+                           try {
+                              outputstream.write(header());
+                              outputstream.write(abyte);
+                           } catch (Throwable var17) {
+                              if (outputstream != null) {
+                                 try {
+                                    outputstream.close();
+                                 } catch (Throwable var16) {
+                                    var17.addSuppressed(var16);
+                                 }
+                              }
 
-         try {
-            sizeBuffer.put(0, (long)size);
+                              throw var17;
+                           }
 
-            if (VK10.vkGetPipelineCacheData(device, handle, sizeBuffer, data) != 0) {
+                           if (outputstream != null) {
+                              outputstream.close();
+                           }
+
+                           Files.move(path, cachePath, new CopyOption[]{StandardCopyOption.REPLACE_EXISTING});
+                           VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] Pipeline cache saved ({} KiB, was {} KiB at load)", i / 1024, loadedBytes / 1024);
+                           break label198;
+                        } finally {
+                           MemoryUtil.memFree(bytebuffer);
+                        }
+                     }
+                  } catch (Throwable var19) {
+                     if (memorystack != null) {
+                        try {
+                           memorystack.close();
+                        } catch (Throwable var15) {
+                           var19.addSuppressed(var15);
+                        }
+                     }
+
+                     throw var19;
+                  }
+
+                  if (memorystack != null) {
+                     memorystack.close();
+                  }
+               }
+
                return;
             }
 
-            byte[] cacheData = new byte[size];
-            data.get(cacheData);
-
-            Files.createDirectories(cachePath.getParent());
-
-            Path tempPath = cachePath.resolveSibling(FILE_NAME + ".tmp");
-
-            try (OutputStream outputStream = Files.newOutputStream(tempPath, new OpenOption[0])) {
-               outputStream.write(header());
-               outputStream.write(cacheData);
+            if (memorystack != null) {
+               memorystack.close();
             }
 
-            Files.move(tempPath, cachePath, StandardCopyOption.REPLACE_EXISTING);
-
-            VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] Pipeline cache saved ({} KiB, was {} KiB at load)", size / 1024, loadedBytes / 1024);
-         } finally {
-            MemoryUtil.memFree(data);
+            return;
          }
+
+         if (memorystack != null) {
+            memorystack.close();
+         }
+
+         return;
       }
+
+      if (memorystack != null) {
+         memorystack.close();
+      }
+
    }
 
    private static byte[] header() {
@@ -171,33 +246,30 @@ public final class PipelineCache {
    }
 
    private static byte[] readSeed(Path path, long uuidLow, long uuidHigh, int driverVersion) throws IOException {
-      ByteBuffer buffer = ByteBuffer.allocate(24);
-      buffer.putInt(FORMAT_VERSION);
-      buffer.putInt(driverVersion);
-      buffer.putLong(uuidLow);
-      buffer.putLong(uuidHigh);
-
-      currentUuid = buffer.array();
-
+      ByteBuffer bytebuffer = ByteBuffer.allocate(24);
+      bytebuffer.putInt(1);
+      bytebuffer.putInt(driverVersion);
+      bytebuffer.putLong(uuidLow);
+      bytebuffer.putLong(uuidHigh);
+      currentUuid = bytebuffer.array();
       if (!Files.isReadable(path)) {
          return null;
-      }
-
-      byte[] data = Files.readAllBytes(path);
-
-      if (data.length <= 24) {
-         return null;
-      }
-
-      for (int i = 0; i < 24; ++i) {
-         if (data[i] != currentUuid[i]) {
-            VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] Pipeline cache is from a different device or driver version; starting fresh");
+      } else {
+         byte[] abyte = Files.readAllBytes(path);
+         if (abyte.length <= 24) {
             return null;
+         } else {
+            for(int i = 0; i < 24; ++i) {
+               if (abyte[i] != currentUuid[i]) {
+                  VulkanExtensionEmulator.LOGGER.info("[Vulkan Extension Emulator] Pipeline cache is from a different device or driver version; starting fresh");
+                  return null;
+               }
+            }
+
+            byte[] abyte1 = new byte[abyte.length - 24];
+            System.arraycopy(abyte, 24, abyte1, 0, abyte1.length);
+            return abyte1;
          }
       }
-
-      byte[] seed = new byte[data.length - 24];
-      System.arraycopy(data, 24, seed, 0, seed.length);
-      return seed;
    }
 }
