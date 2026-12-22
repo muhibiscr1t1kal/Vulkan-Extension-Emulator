@@ -18,7 +18,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @EventBusSubscriber(modid = "vulkanextensionemulator", value = Dist.CLIENT)
 public final class TerrainRebuildEnhancement {
-   private static final String TAG = "[Vulkan Extension Emulator]";
    private static final List REBUILD_TICKS = new ArrayList();
    private static final int MAX_DEFER_TICKS = 1200;
    private static long clientTick;
@@ -36,12 +35,25 @@ public final class TerrainRebuildEnhancement {
    private static long lastRebuildTick = -1000L;
 
    @SubscribeEvent
-   public static void onClientTick(ClientTickEvent.Post event) {
+   private static void onClientTick(ClientTickEvent.Post event) {
       onEndClientTick(Minecraft.getInstance());
    }
 
    private static void onEndClientTick(Object object) {
       ++clientTick;
+
+      if (!VulkanExtensionEmulator.terrainRebuildActive()) {
+         REBUILD_TICKS.clear();
+         lastLevel = null;
+         lastRenderSignature = null;
+         lastTickWall = 0L;
+         settleQuietTicks = 0;
+         lastChunkSample = 0L;
+         lastChunkCount = 0;
+         chunkCountDelta = -1;
+         gateLogged = false;
+         return;
+      }
 
       try {
          long now = System.currentTimeMillis();
