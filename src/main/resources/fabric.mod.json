@@ -3,7 +3,7 @@
   "id": "vulkanextensionemulator",
   "version": "0.0.7",
   "name": "Vulkan Extension Emulator (VEE)",
-  "description": "A Vulkan Compatibility Layer That Allows The Usage Of Vulkan API On Devices With Unsupported Hardware By Emulating The Missing Vulkan Extensions.",
+  "description": "A Vulkan compatibility layer that enables support for missing Vulkan extensions and features through emulation, expanding compatibility across a wider range of devices.",
   "authors": [
     "MuhibIsCr1t1kal"
   ],
