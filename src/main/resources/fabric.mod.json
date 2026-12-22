@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "vulkanextensionemulator",
-  "version": "0.0.7",
+  "version": "0.0.7.1",
   "name": "Vulkan Extension Emulator (VEE)",
   "description": "A Vulkan compatibility layer that enables support for missing Vulkan extensions and features through emulation, expanding compatibility across a wider range of devices.",
   "authors": [
