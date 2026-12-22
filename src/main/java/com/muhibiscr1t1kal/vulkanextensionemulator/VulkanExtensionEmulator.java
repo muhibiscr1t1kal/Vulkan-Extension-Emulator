@@ -5,7 +5,6 @@ import com.muhibiscr1t1kal.vulkanextensionemulator.vk.Emulation;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.PipelineDepth;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.StutterLog;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.VulkanProbe;
-import com.muhibiscr1t1kal.vulkanextensionemulator.vk.VulkanExtensionEmulatorWarmup;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.management.ManagementFactory;
@@ -25,7 +24,7 @@ import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@Mod(value = VulkanExtensionEmulator.MOD_ID, dist = Dist.CLIENT)
+@Mod(value = "vulkanextensionemulator", dist = Dist.CLIENT)
 public final class VulkanExtensionEmulator {
 
     public static final String MOD_ID = "vulkanextensionemulator";
@@ -64,9 +63,12 @@ public final class VulkanExtensionEmulator {
     private static volatile String shaderModLogged;
 
     public VulkanExtensionEmulator() {
+        onInitializeClient();
+    }
+
+    public void onInitializeClient() {
         config = loadConfig();
 
-        VulkanExtensionEmulatorWarmup.warm();
 
         LOGGER.info("[Vulkan Extension Emulator] Phase 5 — VK1.2 core routing");
 
@@ -316,10 +318,8 @@ public final class VulkanExtensionEmulator {
                 "aperture"
             };
 
-            ModList loader = ModList.get();
-
             for (String mod : mods) {
-                if (loader.isLoaded(mod)) {
+                if (ModList.get().isLoaded(mod)) {
                     if (!Objects.equals(shaderModLogged, mod)) {
                         shaderModLogged = mod;
 
