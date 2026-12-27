@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "vulkanextensionemulator",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "name": "Vulkan Extension Emulator (VEE)",
   "description": "A Vulkan compatibility layer that enables support for missing Vulkan extensions and features through emulation, expanding compatibility across a wider range of devices.",
   "authors": [
@@ -15,14 +15,8 @@
     "sources": "https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator",
     "issues": "https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator/issues"
   },
-  "entrypoints": {
-    "client": [
-      "com.muhibiscr1t1kal.vulkanextensionemulator.VulkanExtensionEmulator",
-      "com.muhibiscr1t1kal.vulkanextensionemulator.terrain.TerrainRebuildEnhancement"
-    ]
-  },
   "depends": {
-    "fabricloader": ">=0.20.1",
+    "fabricloader": "*",
     "minecraft": "~26.4",
     "java": ">=25"
   },
