@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[0,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator/issues"
+
+[[mods]]
+modId = "vulkanextensionemulator"
+version = "0.0.8"
+displayName = "Vulkan Extension Emulator (VEE)"
+displayURL = "https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator"
+iconFile = "assets/vulkanextensionemulator/icon.png"
+bannerFile = "assets/vulkanextensionemulator/icon.png"
+iconBlur = false
+authors = "MuhibIsCr1t1kal"
+description = '''A Vulkan compatibility layer that enables support for missing Vulkan extensions and features through emulation, expanding compatibility across a wider range of devices.'''
+
+[[mixins]]
+config = "vulkanextensionemulator.mixins.json"
+
+[[dependencies.vulkanextensionemulator]]
+modId = "neoforge"
+type = "required"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.vulkanextensionemulator]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4,]"
+ordering = "NONE"
+side = "CLIENT"
