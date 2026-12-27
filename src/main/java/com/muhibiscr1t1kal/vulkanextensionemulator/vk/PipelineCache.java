@@ -11,7 +11,7 @@ import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.FileAttribute;
-import net.fabricmc.loader.api.FabricLoader;
+import com.muhibiscr1t1kal.vulkanextensionemulator.api.VEENativeAPI;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -53,7 +53,7 @@ public final class PipelineCache {
          byte[] abyte = null;
 
          try {
-            cachePath = FabricLoader.getInstance().getGameDir().resolve("vulkanextensionemulator").resolve("vulkanextensionemulator-pipeline-cache.bin");
+            cachePath = VEENativeAPI.getInstance().getGameDir().resolve("vulkanextensionemulator").resolve("vulkanextensionemulator-pipeline-cache.bin");
             abyte = readSeed(cachePath, deviceUuidLow, deviceUuidHigh, driverVersion);
          } catch (Throwable var13) {
             VulkanExtensionEmulator.LOGGER.warn("[Vulkan Extension Emulator] Could not read pipeline cache; starting empty", var13);

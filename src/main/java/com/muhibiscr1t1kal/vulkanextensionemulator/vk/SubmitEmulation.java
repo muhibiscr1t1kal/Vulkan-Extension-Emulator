@@ -68,8 +68,6 @@ public final class SubmitEmulation {
                         int k = buffer1.remaining();
                         LongBuffer longbuffer1 = memorystack.mallocLong(k);
                         IntBuffer intbuffer = memorystack.mallocInt(k);
-                        longbuffer = memorystack.mallocLong(k);
-                        boolean flag = false;
 
                         for (int l = 0; l < k; ++l) {
                            VkSemaphoreSubmitInfo vksemaphoresubmitinfo = buffer1.get(l);
@@ -77,20 +75,19 @@ public final class SubmitEmulation {
                            i3 = (int) vksemaphoresubmitinfo.stageMask();
                            intbuffer.put(l, i3 == 0 ? 1 : i3);
                            long j1 = vksemaphoresubmitinfo.value();
-                           longbuffer.put(l, j1);
 
                            if (j1 != 0L) {
-                              flag = true;
+                              if (longbuffer == null) {
+                                 longbuffer = memorystack.mallocLong(k);
+                              }
+
+                              longbuffer.put(l, j1);
                            }
                         }
 
                         vksubmitinfo.waitSemaphoreCount(k);
                         vksubmitinfo.pWaitSemaphores(longbuffer1);
                         vksubmitinfo.pWaitDstStageMask(intbuffer);
-
-                        if (!flag) {
-                           longbuffer = null;
-                        }
                      }
 
                      VkCommandBufferSubmitInfo.Buffer buffer2 = vksubmitinfo2.pCommandBufferInfos();
@@ -113,25 +110,22 @@ public final class SubmitEmulation {
                      if (buffer3 != null && buffer3.remaining() > 0) {
                         l2 = buffer3.remaining();
                         LongBuffer longbuffer3 = memorystack.mallocLong(l2);
-                        longbuffer2 = memorystack.mallocLong(l2);
-                        boolean flag1 = false;
 
                         for (i3 = 0; i3 < l2; ++i3) {
                            VkSemaphoreSubmitInfo vksemaphoresubmitinfo1 = buffer3.get(i3);
                            longbuffer3.put(i3, vksemaphoresubmitinfo1.semaphore());
                            long k1 = vksemaphoresubmitinfo1.value();
-                           longbuffer2.put(i3, k1);
 
                            if (k1 != 0L) {
-                              flag1 = true;
+                              if (longbuffer2 == null) {
+                                 longbuffer2 = memorystack.mallocLong(l2);
+                              }
+
+                              longbuffer2.put(i3, k1);
                            }
                         }
 
                         vksubmitinfo.pSignalSemaphores(longbuffer3);
-
-                        if (!flag1) {
-                           longbuffer2 = null;
-                        }
                      }
 
                      if (longbuffer != null || longbuffer2 != null) {
