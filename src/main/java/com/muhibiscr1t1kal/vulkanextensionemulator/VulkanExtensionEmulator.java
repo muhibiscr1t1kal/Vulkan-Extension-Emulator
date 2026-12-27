@@ -1,6 +1,7 @@
 package com.muhibiscr1t1kal.vulkanextensionemulator;
 
 import com.mojang.renderpearl.backend.vulkan.init.VulkanFeature;
+import com.muhibiscr1t1kal.vulkanextensionemulator.api.VEENativeAPI;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.Emulation;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.PipelineDepth;
 import com.muhibiscr1t1kal.vulkanextensionemulator.vk.StutterLog;
@@ -17,12 +18,11 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public final class VulkanExtensionEmulator implements ClientModInitializer {
+public final class VulkanExtensionEmulator {
 
     public static final String MOD_ID = "vulkanextensionemulator";
     public static final Logger LOGGER =
@@ -46,8 +46,11 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
         "hostQueryReset"
     );
 
-    private static Config config;
-    private static VulkanProbe.Result probeResult;
+    private static final Object INIT_LOCK = new Object();
+    private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
+
+    private static volatile Config config;
+    private static volatile VulkanProbe.Result probeResult;
 
     private static final Set<String> claimedOnce =
         ConcurrentHashMap.newKeySet();
@@ -59,8 +62,30 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
     private static volatile Long systemRamMbCached;
     private static volatile String shaderModLogged;
 
-    @Override
-    public void onInitializeClient() {
+    static {
+        ensureInitialized();
+    }
+
+    public static void ensureInitialized() {
+        if (INITIALIZED.get()) {
+            return;
+        }
+
+        synchronized (INIT_LOCK) {
+            if (INITIALIZED.get()) {
+                return;
+            }
+
+            try {
+                new VulkanExtensionEmulator().initialize();
+                INITIALIZED.set(true);
+            } catch (Throwable exception) {
+                LOGGER.error("[Vulkan Extension Emulator] Self-init failed", exception);
+            }
+        }
+    }
+
+    public void initialize() {
         config = loadConfig();
 
 
@@ -297,7 +322,7 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
 
     public static boolean isSodiumInstalled() {
         try {
-            return FabricLoader.getInstance().isModLoaded("sodium");
+            return VEENativeAPI.getInstance().isModLoaded("sodium");
         } catch (Throwable exception) {
             return false;
         }
@@ -312,10 +337,8 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
                 "aperture"
             };
 
-            FabricLoader loader = FabricLoader.getInstance();
-
             for (String mod : mods) {
-                if (loader.isModLoaded(mod)) {
+                if (VEENativeAPI.getInstance().isModLoaded(mod)) {
                     if (!Objects.equals(shaderModLogged, mod)) {
                         shaderModLogged = mod;
 
@@ -385,7 +408,7 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
     private static Config loadConfig() {
         Config result = new Config();
 
-        Path path = FabricLoader.getInstance()
+        Path path = VEENativeAPI.getInstance()
             .getConfigDir()
             .resolve("vulkanextensionemulator.properties");
 
@@ -459,6 +482,11 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
             result.usePipelineCache = Boolean.parseBoolean(properties.getProperty(
                 "usePipelineCache",
                 String.valueOf(result.usePipelineCache)
+            ).trim());
+
+            result.pipelineCacheAuto = Boolean.parseBoolean(properties.getProperty(
+                "pipelineCacheAuto",
+                String.valueOf(result.pipelineCacheAuto)
             ).trim());
 
             result.metrics = Boolean.parseBoolean(properties.getProperty(
@@ -657,7 +685,7 @@ public final class VulkanExtensionEmulator implements ClientModInitializer {
         }
 
         try {
-            Path path = FabricLoader.getInstance()
+            Path path = VEENativeAPI.getInstance()
                 .getConfigDir()
                 .resolve("vulkanextensionemulator.properties");
 
