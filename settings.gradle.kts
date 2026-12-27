@@ -1,17 +1,11 @@
 pluginManagement {
-	repositories {
-		maven {
-			name = "Fabric"
-			url = uri("https://maven.fabricmc.net/")
-		}
-		mavenCentral()
-		gradlePluginPortal()
-	}
-
-	plugins {
-		id("net.fabricmc.fabric-loom") version providers.gradleProperty("loom_version")
-	}
+    repositories {
+        gradlePluginPortal()
+    }
 }
 
-// Should match your modid
-rootProject.name = "vulkanextensionemulator"
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+rootProject.name = "Vulkan Extension Emulator (VEE)"
