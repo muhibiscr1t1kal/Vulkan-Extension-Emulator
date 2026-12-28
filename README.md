@@ -13,17 +13,25 @@ Download VEE On GitHub: Download The Jar from the releases section according to 
 
 # Building 🛠️
 - If You Haven't Installed git yet then download it by executing:
+
+
 pkg install  git
 
 - Pull VEE Source code in your terminal by executing:
+
+- 
 git clone https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator
 
 
 - Then Open The Directory:
+
+
 cd Vulkan-Extension-Emulator
 
 
 - Make Gradle Wrapper Executable:
+
+
 chmod +x gradlew
 
 
@@ -33,6 +41,7 @@ chmod +x gradlew
 Or, 
 
 - You can use the one command method. Execute:
+
 git clone https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator && cd Vulkan-Extension-Emulator && chmod +x gradlew && ./gradlew build
 
 The jars will stored be in Vulkan-Extension-Emulator/build/libs
