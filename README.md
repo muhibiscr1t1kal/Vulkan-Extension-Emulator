@@ -2,7 +2,7 @@
 
 # Vulkan Extension Emulator (VEE)
 
-A Vulkan Compatibility Layer That Allows The Usage Of Vulkan API On Devices With Unsupported Hardware By Emulating The Missing Vulkan Extensions.
+A Vulkan compatibility layer that enables support for missing Vulkan extensions and features through emulation, expanding compatibility across a wider range of devices.
 
 # Download
 Download VEE On Curseforge: https://www.curseforge.com/minecraft/mc-mods/vulkan-extension-emulator
