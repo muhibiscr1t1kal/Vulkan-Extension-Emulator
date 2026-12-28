@@ -19,7 +19,6 @@ pkg install  git
 
 - Pull VEE Source code in your terminal by executing:
 
-- 
 git clone https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator
 
 
@@ -28,12 +27,10 @@ git clone https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator
 
 cd Vulkan-Extension-Emulator
 
-
 - Make Gradle Wrapper Executable:
 
 
 chmod +x gradlew
-
 
 - Build:
 ./gradlew build
