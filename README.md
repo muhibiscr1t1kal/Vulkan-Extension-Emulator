@@ -6,7 +6,29 @@ A Vulkan Compatibility Layer That Allows The Usage Of Vulkan API On Devices With
 
 # Download
 Download VEE On Curseforge: https://www.curseforge.com/minecraft/mc-mods/vulkan-extension-emulator
-GitHub: Download The Jar from the releases section according to your target Minecraft version.
+
+Or,
+
+Download VEE On GitHub: Download The Jar from the releases section according to your target Minecraft version.
+
+# Building 🛠️
+If You Haven't Installed git yet then download it by executing:
+pkg install  git
+Pull VEE Source code in your terminal by executing:
+git clone https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator
+Then Open The Directory:
+cd Vulkan-Extension-Emulator
+Make Gradle Wrapper Executable:
+chmod +x gradlew
+Build:
+./gradlew build
+
+Or, 
+
+You can use the one command method. Execute:
+git clone https://github.com/muhibiscr1t1kal/Vulkan-Extension-Emulator && cd Vulkan-Extension-Emulator && chmod +x gradlew && ./gradlew build
+
+Then go to build/libs to get Jars
 
 # ❔ Why This Mod Is Made?
 Following With The Release Of Minecraft 26.2 And It's Snapshots, Now The Game Features A Vulkan API To Choose As Graphics API. The Goal Of Adding Vulkan Is To Improve The Performance And Stability Of The Game. While Most Modern PCs And Laptops Support Vulkan, Some Older Devices Don't. Vulkan Extension Emulator (VEE) Allows Players With Unsupported Devices And Missing Vulkan Extensions To Play The Game With Vulkan API. Also Mojang Has Officially Stated That After Enough Testing, Vulkan Will Be The Main Graphics API And OpenGL Will Be Removed. This Mod Is Aimed To Make Vulkan API Useable Across A More Wider Range Of Devices.
